@@ -1,6 +1,6 @@
 ---
 name: agsave
-description: Generate, deploy, and self-update Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
+description: Generate, deploy, and self-update Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming & context-alert rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
 ---
 # agsave - Antigravity IDE Token-Saving Setup & Updater
 
@@ -14,7 +14,7 @@ Generate, deploy, and self-update standardized ignore rules, Antigravity global 
 
 - The user invokes `agsave` (or `agsave -update`).
 - The user asks to generate or update `.antigravityignore`, `.gitignore_global`, Antigravity `settings.json`, or global agent token-saving rules.
-- The user wants a reusable setup or update script to prevent Antigravity IDE from scanning `target/`, `node_modules/`, SQLite/SQL dumps, or Playwright/Puppeteer test artifacts, or wants to enforce output-slimming and retry limits.
+- The user wants a reusable setup or update script to prevent Antigravity IDE from scanning `target/`, `node_modules/`, SQLite/SQL dumps, or Playwright/Puppeteer test artifacts, or wants to enforce output-slimming, retry limits, and context-bloat alerts.
 - The user starts a new Rust, Web, database, or browser-automation project and wants to optimize token consumption.
 
 ## Core Workflow
@@ -39,7 +39,8 @@ Generate, deploy, and self-update standardized ignore rules, Antigravity global 
      - **Output Slimming (Rule 1):** Use targeted Diff/Patch edits instead of printing full unchanged files (with explicit exemption when running `agsave` setup/update workflows); truncate build/test terminal logs to the first 3 errors and last 20 summary lines; require a concise 5-line plan confirmation before multi-file refactors (3+ files).
      - **MCP On-Demand Hygiene (Rule 2):** Remind users and agents to keep heavy MCP servers (Playwright, Chrome DevTools, DB MCP) disabled during pure backend/Rust coding and enable them only during active UI/DB verification windows.
      - **Language-Tiered Auto-Retry Caps & Fast Checks (Rule 3):** Cap autonomous compile/fix retry loops at **2 attempts** for Web frontend, SQL, and general scripts (failing twice usually indicates a logic/config flaw), and **3-4 attempts** for Rust projects (to handle cascading borrow-checker and trait-bound errors) before pausing for human input; prefer `cargo check --message-format=short` over full `cargo build` during iterative verification.
-     - **CLI & External Script Delegation (Rule 5):** Execute database inspections (`sqlite3` / `mysql` counts or top-5 samples) and local UI verification scripts via CLI/terminal rather than dumping raw query rows or Base64/SVG blobs into the LLM context; extract large static assets into ignored external files referenced via `include_str!` or `fetch()`.
+     - **CLI & External Script Delegation (Rule 4):** Execute database inspections (`sqlite3` / `mysql` counts or top-5 samples) and local UI verification scripts via CLI/terminal rather than dumping raw query rows or Base64/SVG blobs into the LLM context; extract large static assets into ignored external files referenced via `include_str!` or `fetch()`.
+     - **Context Bloat Auto-Alert (Rule 5):** Monitor session length and context accumulation. Whenever the conversation exceeds **12-15 turns** (or **8+ turns** with heavy error logs), reads/modifies **5+ distinct files**, or completes a major milestone before switching modules, append a concise alert line at the end of the response reminding the user to start a fresh chat session to save tokens.
    - **One-Click Setup & Update Script (PowerShell & Bash):**
      - Automatically back up existing `SKILL.md`, `.gitignore_global`, `.antigravityignore`, `settings.json`, or `.agent/rules/agsave-rules.md` with timestamped `.bak` filenames before modifying.
      - Support pulling the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` when `-update` is requested.
