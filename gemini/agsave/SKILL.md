@@ -1,39 +1,44 @@
 ---
 name: agsave
-description: Generate and deploy Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json) as well as one-click setup and update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules to reduce token usage and context size in Antigravity IDE.
+description: Generate and deploy Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
 ---
-# agsave - Antigravity IDE Token-Saving Ignore Setup & Updater
+# agsave - Antigravity IDE Token-Saving Setup & Updater
 
 Author: 李唯任 (得翼科技有限公司)
 Last Updated: 2026-12-04
 
-Generate and update standardized ignore rules and one-click installation scripts to block heavy build artifacts, dependencies, databases, and headless browser outputs from bloating the Antigravity IDE context window.
+Generate and update standardized ignore rules, Antigravity global agent rules, and one-click installation scripts to block heavy build artifacts, dependencies, databases, headless browser outputs, and verbose LLM logs from bloating the Antigravity IDE context window.
 
 ## When to Use
 
 - The user invokes `agsave` (or `agsave -update`).
-- The user asks to generate or update `.antigravityignore`, `.gitignore_global`, or Antigravity `settings.json` exclusions.
-- The user wants a reusable setup or update script to prevent Antigravity IDE from scanning `target/`, `node_modules/`, SQLite/SQL dumps, or Playwright/Puppeteer test artifacts.
+- The user asks to generate or update `.antigravityignore`, `.gitignore_global`, Antigravity `settings.json`, or global agent token-saving rules.
+- The user wants a reusable setup or update script to prevent Antigravity IDE from scanning `target/`, `node_modules/`, SQLite/SQL dumps, or Playwright/Puppeteer test artifacts, or wants to enforce output-slimming and retry limits.
 - The user starts a new Rust, Web, database, or browser-automation project and wants to optimize token consumption.
 
 ## Core Workflow
 
 1. **Determine Mode and Scope (Create vs. Update):**
-   - **Fresh Setup (Default):** Generate complete copy-paste configuration files (`.antigravityignore`, `.gitignore_global`, and `settings.json` snippet) AND a **one-click PowerShell / Bash deployment script** that writes these files to disk and binds `git config --global core.excludesfile` automatically.
-   - **Incremental Update (`-update` or when existing configs are present):** Generate an **idempotent update script** (PowerShell / Bash) that backs up existing `.gitignore_global`, `.antigravityignore`, and `settings.json` with timestamps, appends only missing ignore patterns without duplicating existing lines, and safely merges new exclusion keys into `settings.json` while preserving user customizations.
+   - **Fresh Setup (Default):** Generate complete copy-paste configuration files (`.antigravityignore`, `.gitignore_global`, `settings.json` snippet, and `.agent/rules/agsave-rules.md`) AND a **one-click PowerShell / Bash deployment script** that writes these files to disk and binds `git config --global core.excludesfile` automatically.
+   - **Incremental Update (`-update` or when existing configs are present):** Generate an **idempotent update script** (PowerShell / Bash) that backs up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, and rule files with timestamps, appends only missing ignore patterns without duplicating existing lines, and safely merges new exclusion keys into `settings.json` while preserving user customizations.
    - If the user specifies a single stack (e.g., Rust only or Web only), tailor the template accordingly; otherwise, include the full multi-stack ruleset (Rust, Web frontend, SQL/SQLite databases, media assets, and headless browser artifacts).
 
 2. **Generate Complete, Ready-to-Use Artifacts:**
    - **`.gitignore_global` / `.antigravityignore` rules:** Must include header metadata (`# Author: 李唯任 (得翼科技有限公司)` and `# Updated: 2026-12-04`) and cover:
-     - Rust build artifacts (`target/`, `**/*.rlib`, `**/*.rmeta`, `**/*.pdb`, `**/*.exe`, `**/*.dll`, `Cargo.lock`).
-     - Web dependencies and caches (`node_modules/`, `dist/`, `build/`, `.next/`, `.wrangler/`, `.vite/`, lockfiles).
-     - Database files and logs (`*.sqlite*`, `*.db*`, `*.sql`, `*.dump`, `*.bak`, `*.csv`, `*.log`, `logs/`).
-     - Version control and IDE caches (`.git/`, `.vscode/`, `.idea/`, `.DS_Store`, `Thumbs.db`).
-     - Binary media and fonts (`*.png`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`, `*.ico`, `*.mp4`, `*.woff*`, `*.ttf`, `*.zip`, `*.7z`).
+     - Rust build artifacts (`target/`, `**/*.rlib`, `**/*.rmeta`, `**/*.pdb`, `**/*.exe`, `**/*.dll`, `**/*.so`, `**/*.dylib`, `Cargo.lock`).
+     - Web dependencies and caches (`node_modules/`, `dist/`, `build/`, `.next/`, `.nuxt/`, `.output/`, `.wrangler/`, `.cache/`, `.vite/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`).
+     - Database files and logs (`*.sqlite`, `*.sqlite3`, `*.db`, `*.db-shm`, `*.db-wal`, `*.sql`, `*.dump`, `*.bak`, `*.csv`, `*.log`, `logs/`).
+     - Version control and IDE caches (`.git/`, `.svn/`, `.vscode/`, `.idea/`, `*.swp`, `*.swo`, `.DS_Store`, `Thumbs.db`).
+     - Binary media and fonts (`*.png`, `*.jpg`, `*.jpeg`, `*.webp`, `*.gif`, `*.ico`, `*.icns`, `*.mp4`, `*.mp3`, `*.woff`, `*.woff2`, `*.ttf`, `*.eot`, `*.zip`, `*.7z`, `*.tar.gz`).
      - Headless browser and test outputs (`playwright-report/`, `test-results/`, `.playwright/`, `puppeteer_dev_chrome_profile*/`, `trace.zip`, `*.har`, `*.trace`, `screenshots/`, `snapshots/`).
    - **`settings.json` exclusions:** Provide clean JSON blocks for `files.exclude`, `search.exclude`, and `files.watcherExclude` so non-Git folders are also protected.
+   - **Global / Project Agent Token-Saving Rules (`.agent/rules/agsave-rules.md`):** Include enforceable rules covering:
+     - **Output Slimming (Rule 1):** Use targeted Diff/Patch edits instead of printing full unchanged files (with explicit exemption when running `agsave` setup/update workflows); truncate build/test terminal logs to the first 3 errors and last 20 summary lines; require a concise 5-line plan confirmation before multi-file refactors (3+ files).
+     - **MCP On-Demand Hygiene (Rule 2):** Remind users and agents to keep heavy MCP servers (Playwright, Chrome DevTools, DB MCP) disabled during pure backend/Rust coding and enable them only during active UI/DB verification windows.
+     - **Language-Tiered Auto-Retry Caps & Fast Checks (Rule 3):** Cap autonomous compile/fix retry loops at **2 attempts** for Web frontend, SQL, and general scripts (failing twice usually indicates a logic/config flaw), and **3-4 attempts** for Rust projects (to handle cascading borrow-checker and trait-bound errors) before pausing for human input; prefer `cargo check --message-format=short` over full `cargo build` during iterative verification.
+     - **CLI & External Script Delegation (Rule 5):** Execute database inspections (`sqlite3` / `mysql` counts or top-5 samples) and local UI verification scripts via CLI/terminal rather than dumping raw query rows or Base64/SVG blobs into the LLM context; extract large static assets into ignored external files referenced via `include_str!` or `fetch()`.
    - **One-Click Setup & Update Script (PowerShell & Bash):**
-     - Safely back up existing `.gitignore_global`, `.antigravityignore`, or `settings.json` with timestamped `.bak` filenames before modifying.
+     - Automatically back up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, or `.agent/rules/agsave-rules.md` with timestamped `.bak` filenames before modifying.
      - Support both fresh creation and incremental rule merging (deduplicating lines in ignore files and merging JSON keys in `settings.json`).
      - Register `~/.gitignore_global` via `git config --global core.excludesfile ~/.gitignore_global`.
      - Include verification commands (`git config --global --get core.excludesfile` and `git check-ignore -v target/`) so the user can confirm active enforcement.
