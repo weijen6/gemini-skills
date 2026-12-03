@@ -20,6 +20,7 @@
 ```powershell
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini" | Out-Null
 irm "[https://raw.githubusercontent.com/weijen6/gemini-skills/main/GEMINI.md?t=$(Get-Date](https://raw.githubusercontent.com/weijen6/gemini-skills/main/GEMINI.md?t=$(Get-Date) -UFormat %s)" -OutFile "$env:USERPROFILE\.gemini\GEMINI.md"
+```
 
 ## 朋友安裝與更新方式
 
