@@ -1,10 +1,10 @@
 ---
 name: handover
-description: 產生「雙檔分離」架構的專案交接檔（rules.md 靜態基底規格檔 + project_handover.md 動態原始碼檔）：原始碼全部放在 project_handover.md（100% 完整寫出，嚴禁省略），其餘所有內容（引導指令、專案目錄樹、完整開發規格與規則、自動動態適應單機或 Client-Server 架構、環境與介面要求、歷輪與本輪累加之變更明細含打包時間與使用者身份、自我檢查清單）全部放在 rules.md；或在上傳交接檔時執行帶有煞車限制的接手審查。
+description: 支援自動安裝至 Antigravity IDE 全域技能目錄，並產生「雙檔分離」架構的專案交接檔（rules.md 靜態基底規格檔 + project_handover.md 動態原始碼檔）：原始碼全部放在 project_handover.md（100% 完整寫出，嚴禁省略），其餘所有內容（引導指令、專案目錄樹、完整開發規格與規則、自動動態適應單機或 Client-Server 架構、環境與介面要求、歷輪與本輪累加之變更明細含打包時間與使用者身份、自我檢查清單）全部放在 rules.md；或在上傳交接檔時執行帶有煞車限制的接手審查。
 metadata:
   author: 得翼科技有限公司 (weijen6)
-  version: "1.1.0"
-  updated: "2026-12-03"
+  version: "1.1.1"
+  updated: "2026-12-04"
   repo: https://github.com/weijen6/gemini-skills
   raw_url: https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md
 ---
@@ -12,11 +12,27 @@ metadata:
 # 專案雙檔交接與防漏接力機制 (Anti-Drift Dual-File Handover Edition)
 
 - **Author:** 得翼科技有限公司 (`weijen6`)
-- **Version:** `1.1.0` (`2026-12-03`)
+- **Version:** `1.1.1` (`2026-12-04`)
 - **GitHub:** `https://github.com/weijen6/gemini-skills`
 
 ## 核心鐵律與操作紀律
 
+0.  **初次自動安裝至全域技能目錄（First-Time Global Self-Installation）**：
+      - 當使用者貼上本技能的上游網址（`raw_url`）或要求安裝此技能（例如「安裝這個技能」、「install handover」），且本機全域目錄 `~/.gemini/antigravity/skills/handover/SKILL.md` 尚未存在時：
+      - **若具備終端機執行權限（Antigravity IDE 環境）：** 立即執行對應作業系統的指令，自動建立全域技能資料夾並以 UTF-8 無 BOM 下載儲存最新版的 `SKILL.md`：
+        - **Windows (PowerShell)：**
+          ```powershell
+          $dir = "$env:USERPROFILE\.gemini\antigravity\skills\handover"
+          New-Item -ItemType Directory -Force -Path $dir \vert{} Out-Null$url = "[https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md?t=$](https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md?t=$)([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+          $content = (Invoke-WebRequest -Uri$url -UseBasicParsing).Content
+          [System.IO.File]::WriteAllText("$dir\SKILL.md", $content, [System.Text.UTF8Encoding]::new($false))
+          ```
+        - **macOS / Linux (Bash)：**
+          ```bash
+          mkdir -p ~/.gemini/antigravity/skills/handover && curl -fsSL "[https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md?t=$(date](https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md?t=$(date) +%s)" -o ~/.gemini/antigravity/skills/handover/SKILL.md
+          ```
+      - 確認檔案建立且非空後，回報 `handover` 已成功安裝至全域技能目錄（本輪安裝動作不產出專案交接檔）。
+      - **若處於無本機終端機權限的純網頁環境（如網頁版 Gemini）：** 直接顯示上述一鍵安裝指令供使用者貼上本機終端機執行。
 1.  **雙檔職責與首行 H1 命名鎖定（Dual-File & H1 Lock）**：
       - **`rules.md`（完整規格、引導與交接書）**：**第一行強制為 `# rules`**（防止下載器自動加上專案名稱前綴導致檔名錯誤）。放置除了原始碼以外的所有內容，嚴禁合併或省略任何區段。
       - **`project_handover.md`（純原始碼與設定檔）**：**第一行強制為 `# project_handover`**。**僅放置「所有完整原始碼與設定檔」**（每個檔案必須 100% 完整寫出，嚴禁使用 `// rest of code omitted` 或 `TODO` 省略）。除此之外，不得夾雜規則長文。
@@ -34,7 +50,7 @@ metadata:
       - `rules.md` 中的「五、 本輪與歷輪累加之對話新增與變更明細」必須**累加**先前檔案中所有的歷史變更明細（`D-1`, `D-2`, `D-3`...），並在下方追加當前對話的新變更。
       - **「打包日期時間 (UTC/Local)」** 與 **「本輪對話使用者名稱/身分」** 必須精準放置於 **`rules.md` 第五點的開頭處**。
 8.  **遠端版本更新檢查（`handover -update`）**：
-      - 若使用者輸入 `handover -update`，請抓取 `https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md`，比對遠端 `version` 與本機 `1.1.0`。若有新版則自動下載並更新本機 `handover` 技能；若已是最新或無法連線則簡短回報版本狀態，不產生交接檔。
+      - 若使用者輸入 `handover -update`，請抓取 `https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/handover/SKILL.md?t=$(date +%s)`，比對遠端 `version` 與本機 `1.1.1`。若有新版（或需同步更新本機 Antigravity 全域技能 `~/.gemini/antigravity/skills/handover/SKILL.md`），先將舊檔備份為 `.bak` 再以 UTF-8 無 BOM 覆蓋更新；若已是最新或無法連線則簡短回報版本狀態，不產生交接檔。
 
 -----
 
