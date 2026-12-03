@@ -1,5 +1,5 @@
 ---
-author: 得翼科技有限公司 (Der Yi Technology Co., Ltd.)
+author: 得翼科技有限公司 (Dei Technology Co., Ltd.)
 version: 1.0.0
 updated: 2026-12-03
 repo: https://github.com/weijen6/gemini-skills
