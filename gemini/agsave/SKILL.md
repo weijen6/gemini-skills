@@ -1,6 +1,6 @@
 ---
 name: agsave
-description: Generate, deploy, and self-update Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming & context-alert rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
+description: Self-install to global Antigravity skills directory, generate, deploy, and self-update Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming & context-alert rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user pastes this skill URL to install it, invokes agsave or agsave -update, or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
 ---
 # agsave - Antigravity IDE Token-Saving Setup & Updater
 
@@ -8,16 +8,32 @@ Author: 李唯任 (得翼科技有限公司)
 Last Updated: 2026-12-04
 Upstream Skill URL: https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md
 
-Generate, deploy, and self-update standardized ignore rules, Antigravity global agent rules, and one-click installation scripts to block heavy build artifacts, dependencies, databases, headless browser outputs, and verbose LLM logs from bloating the Antigravity IDE context window.
+Self-install to the global Antigravity skills directory, and generate, deploy, and self-update standardized ignore rules, Antigravity global agent rules, and one-click installation scripts to block heavy build artifacts, dependencies, databases, headless browser outputs, and verbose LLM logs from bloating the Antigravity IDE context window.
 
 ## When to Use
 
+- The user shares this `SKILL.md` URL or content and asks to install it (e.g., "install this skill", "安裝這個技能").
 - The user invokes `agsave` (or `agsave -update`).
 - The user asks to generate or update `.antigravityignore`, `.gitignore_global`, Antigravity `settings.json`, or global agent token-saving rules.
 - The user wants a reusable setup or update script to prevent Antigravity IDE from scanning `target/`, `node_modules/`, SQLite/SQL dumps, or Playwright/Puppeteer test artifacts, or wants to enforce output-slimming, retry limits, and context-bloat alerts.
 - The user starts a new Rust, Web, database, or browser-automation project and wants to optimize token consumption.
 
 ## Core Workflow
+
+0. **First-Time Global Self-Installation (Auto-Install to Global Skills Directory):**
+   - Whenever the user asks to install this skill (or pastes the Upstream Skill URL into a session where `~/.gemini/antigravity/skills/agsave/SKILL.md` does not yet exist), immediately execute a terminal command (PowerShell on Windows, Bash on macOS/Linux) to install it globally:
+     - **Windows (PowerShell):**
+       ```powershell
+       $dir = "$env:USERPROFILE\.gemini\antigravity\skills\agsave"
+       New-Item -ItemType Directory -Force -Path $dir \vert{} Out-Null$url = "[https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$](https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$)([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())"
+       $content = (Invoke-WebRequest -Uri$url -UseBasicParsing).Content
+       [System.IO.File]::WriteAllText("$dir\SKILL.md", $content, [System.Text.UTF8Encoding]::new($false))
+       ```
+     - **macOS / Linux (Bash):**
+       ```bash
+       mkdir -p ~/.gemini/antigravity/skills/agsave && curl -fsSL "[https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$(date](https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$(date) +%s)" -o ~/.gemini/antigravity/skills/agsave/SKILL.md
+       ```
+   - Verify the file exists and is non-empty, then inform the user that `agsave` is now globally installed across all projects and ready to run via `agsave`.
 
 1. **Determine Mode and Scope (Create vs. Update):**
    - **Fresh Setup (Default):** Generate complete copy-paste configuration files (`.antigravityignore`, `.gitignore_global`, `settings.json` snippet, and `.agent/rules/agsave-rules.md`) AND a **one-click PowerShell / Bash deployment script** that writes these files to disk and binds `git config --global core.excludesfile` automatically.
