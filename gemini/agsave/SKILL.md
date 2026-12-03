@@ -1,13 +1,14 @@
 ---
 name: agsave
-description: Generate and deploy Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
+description: Generate, deploy, and self-update Antigravity IDE token-saving ignore configurations (.antigravityignore, .gitignore_global, and settings.json), global output-slimming rules (.agent/rules/agsave-rules.md), MCP on-demand hygiene, language-tiered auto-retry limits, and one-click setup/update scripts (PowerShell/Bash) for Rust, Web frontend, database, and headless browser projects. Use when the user invokes agsave or asks to create, generate, update, or configure ignore rules, global agent rules, or settings.json to reduce token usage and context size in Antigravity IDE.
 ---
 # agsave - Antigravity IDE Token-Saving Setup & Updater
 
 Author: 李唯任 (得翼科技有限公司)
 Last Updated: 2026-12-04
+Upstream Skill URL: https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md
 
-Generate and update standardized ignore rules, Antigravity global agent rules, and one-click installation scripts to block heavy build artifacts, dependencies, databases, headless browser outputs, and verbose LLM logs from bloating the Antigravity IDE context window.
+Generate, deploy, and self-update standardized ignore rules, Antigravity global agent rules, and one-click installation scripts to block heavy build artifacts, dependencies, databases, headless browser outputs, and verbose LLM logs from bloating the Antigravity IDE context window.
 
 ## When to Use
 
@@ -20,7 +21,9 @@ Generate and update standardized ignore rules, Antigravity global agent rules, a
 
 1. **Determine Mode and Scope (Create vs. Update):**
    - **Fresh Setup (Default):** Generate complete copy-paste configuration files (`.antigravityignore`, `.gitignore_global`, `settings.json` snippet, and `.agent/rules/agsave-rules.md`) AND a **one-click PowerShell / Bash deployment script** that writes these files to disk and binds `git config --global core.excludesfile` automatically.
-   - **Incremental Update (`-update` or when existing configs are present):** Generate an **idempotent update script** (PowerShell / Bash) that backs up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, and rule files with timestamps, appends only missing ignore patterns without duplicating existing lines, and safely merges new exclusion keys into `settings.json` while preserving user customizations.
+   - **Incremental & Upstream Self-Update (`-update` or when existing configs are present):** Generate an **idempotent update script** (PowerShell / Bash) that:
+     1. Fetches the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` (with cache-busting query `?t=$(date +%s)`), backs up the local `~/.gemini/antigravity/skills/agsave/SKILL.md` with a timestamp, and updates it cleanly in UTF-8 without BOM.
+     2. Backs up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, and `.agent/rules/agsave-rules.md` with timestamps, appends only missing ignore patterns without duplicating existing lines, and safely merges new exclusion keys into `settings.json` while preserving user customizations.
    - If the user specifies a single stack (e.g., Rust only or Web only), tailor the template accordingly; otherwise, include the full multi-stack ruleset (Rust, Web frontend, SQL/SQLite databases, media assets, and headless browser artifacts).
 
 2. **Generate Complete, Ready-to-Use Artifacts:**
@@ -38,7 +41,8 @@ Generate and update standardized ignore rules, Antigravity global agent rules, a
      - **Language-Tiered Auto-Retry Caps & Fast Checks (Rule 3):** Cap autonomous compile/fix retry loops at **2 attempts** for Web frontend, SQL, and general scripts (failing twice usually indicates a logic/config flaw), and **3-4 attempts** for Rust projects (to handle cascading borrow-checker and trait-bound errors) before pausing for human input; prefer `cargo check --message-format=short` over full `cargo build` during iterative verification.
      - **CLI & External Script Delegation (Rule 5):** Execute database inspections (`sqlite3` / `mysql` counts or top-5 samples) and local UI verification scripts via CLI/terminal rather than dumping raw query rows or Base64/SVG blobs into the LLM context; extract large static assets into ignored external files referenced via `include_str!` or `fetch()`.
    - **One-Click Setup & Update Script (PowerShell & Bash):**
-     - Automatically back up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, or `.agent/rules/agsave-rules.md` with timestamped `.bak` filenames before modifying.
+     - Automatically back up existing `SKILL.md`, `.gitignore_global`, `.antigravityignore`, `settings.json`, or `.agent/rules/agsave-rules.md` with timestamped `.bak` filenames before modifying.
+     - Support pulling the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` when `-update` is requested.
      - Support both fresh creation and incremental rule merging (deduplicating lines in ignore files and merging JSON keys in `settings.json`).
      - Register `~/.gitignore_global` via `git config --global core.excludesfile ~/.gitignore_global`.
      - Include verification commands (`git config --global --get core.excludesfile` and `git check-ignore -v target/`) so the user can confirm active enforcement.
