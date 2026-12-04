@@ -3,8 +3,8 @@ name: agspec
 description: Generate downloadable, machine-actionable technical specification files (.md) tailored for Antigravity IDE execution without inline Markdown leakage or truncation. Use when the user invokes `agspec` (with optional flags like `-all`, `-all!`, `-this`, `+1` to `+5`, `-done`, `-from`, `-update`) or asks to generate a downloadable specification document after a technical discussion.
 metadata:
   author: 得翼科技有限公司 (weijen6)
-  version: "1.3.1"
-  updated: "2026-12-03"
+  version: "1.3.2"
+  updated: "2026-12-04"
   repo: https://github.com/weijen6/gemini-skills
   raw_url: https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/agspec/SKILL.md
 ---
@@ -12,7 +12,7 @@ metadata:
 # agspec
 
 - **Author:** 得翼科技有限公司 (`weijen6`)
-- **Version:** `1.3.1` (`2026-12-03`)
+- **Version:** `1.3.2` (`2026-12-04`)
 - **GitHub:** `https://github.com/weijen6/gemini-skills`
 
 Generate complete, downloadable `.md` technical specification files optimized for Antigravity IDE execution, supporting dynamic discussion-turn scoping, completion watermark checkpoints, bidirectional keyword fallback, and 100% preventing inline Markdown block breakage or truncation.
@@ -53,7 +53,7 @@ Inspect the arguments following `agspec`. If no parameter is provided (the user 
 
   - **`-from [stage/keyword]` (Include From Checkpoint):** Locate the checkpoint using the **Bidirectional Keyword Resolution & Fallback Rule** below. Exclude content prior to that checkpoint, merging everything from that checkpoint (inclusive) to the latest point into `spec_from.md`.
 
-  - **`-update` (Self-Update Check):** Fetch `https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/agspec/SKILL.md`. Compare remote `version` against local `1.3.1`. If newer, update the local `agspec` skill with the fetched `SKILL.md` content; if already up-to-date or unreachable, report the current version status concisely without generating a spec file.
+  - **`-update` (Self-Update Check):** Fetch `https://raw.githubusercontent.com/weijen6/gemini-skills/main/gemini/agspec/SKILL.md`. Compare remote `version` against local `1.3.2`. If newer, update the local `agspec` skill with the fetched `SKILL.md` content; if already up-to-date or unreachable, report the current version status concisely without generating a spec file.
 
 ### Bidirectional Keyword Resolution & Fallback Rule (Applies to `-from` and `-done [keyword]`)
 
@@ -61,10 +61,14 @@ Inspect the arguments following `agspec`. If no parameter is provided (the user 
 2. **Multiple Matches:** If the keyword appears across multiple rounds, anchor on the round where that feature/stage was **first formally introduced or designed** (unless the user specifies otherwise).
 3. **Not Found / Ambiguous Hard-Stop (Zero Guessing):** If no matching stage or keyword can be found in either user or assistant turns, **NEVER guess a split point or generate a partial `.md` file**. Immediately pause and display a numbered **Conversation Stage Index** summarizing each discussion round (with suggested keywords) so the user can pick the exact round number or keyword to proceed.
 
-### Step 2: Generate Downloadable File (Zero Inline Leakage)
+### Step 2: Generate Downloadable File (Zero Inline Leakage & Chip Integrity)
 
-  - **Mandatory File Output:** For all spec-generating modes (everything except bare `agspec`, bare `agspec -done`, `-update`, and unresolved keyword fallbacks), use the file generation tool to create a physical `.md` file for download.
-  - **No Inline Spec Body:** Never print the Markdown specification body directly in the chat response, as nested triple-backticks or token limits will break formatting and truncate later sections. Only output a concise summary of the included sections in the chat response after generating the file.
+  - **Mandatory File Output:** For all spec-generating modes (everything except bare `agspec`, bare `agspec -done`, `-update`, and unresolved keyword fallbacks), generate a physical `.md` file block so the user can view and download it cleanly.
+  - **No Inline Spec Body:** Never print the Markdown specification body directly in the chat response, as nested triple-backticks or token limits will break formatting and truncate later sections.
+  - **獨立區塊輸出（Block-level Isolation）：** 生成檔案區塊前後，檔案元件與檔名標示必須獨立佔據一個完整段落（前後各留一個空白行）。
+  - **嚴禁行內符號包覆（No Inline Wrapping）：** **絕對禁止**將生成出來的檔案參考或檔名放入全形／半形括號 `(...)` / `（...）`、引號 `"..."` / `「...」`、反引號 `` `...` `` 或 Markdown 清單項目（`-` / `*` / `1.`）同一行內，避免前端解析器錯位而把底層內部路徑（`http://googleusercontent.com/immersive_entry_chip/0`）當作純文字印出。
+  - **純文字自然語言結尾：** 檔案生成完成後，僅以一句獨立、不帶任何特殊符號包裹檔名的純文字說明完成狀態（例如：已完成 XXX.md 的規格建立，可直接點擊上方卡片下載。）。
+  - **長對話防摘要退化提示：** 若單一對話串已觸發系統上下文摘要（Summary），在使用 `-from` 回溯早期段落時，需重新從原始對話脈絡完整彙整規格內容，不可直接引用已序列化壓縮的舊檔案連結占位符。
   - **100% Completeness Check:** Write every chapter, data structure, appendix, and the explicit end marker `--- [END OF SPEC] ---` completely inside the single `.md` file. Never use placeholders like `// remaining code unchanged`.
 
 ### Step 3: Structure for Antigravity IDE Execution
@@ -82,3 +86,4 @@ Strip conversational fluff and format the `.md` file into machine-actionable sec
   - Always verify whether `agspec` was called bare without flags; guessing the scope risks overwriting completed IDE work or missing unimplemented rounds.
   - When `-from` or `-done [keyword]` fails to match any user or assistant turn, stop and list the conversation round index instead of guessing.
   - Ensure no nested code fences are dumped into the chat window; keep the entire spec strictly inside the generated `.md` file.
+  - Never wrap generated file titles or references in parentheses, quotes, or backticks inside chat responses so the download card renders properly without leaking internal chip URLs.
