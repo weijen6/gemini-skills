@@ -20,8 +20,8 @@ Self-install to the global Antigravity skills directory, and generate, deploy, a
 
 ## Core Workflow
 
-0. **First-Time Global Self-Installation (Auto-Install to Global Skills Directory):**
-   - Whenever the user asks to install this skill (or pastes the Upstream Skill URL into a session where `~/.gemini/antigravity/skills/agsave/SKILL.md` does not yet exist), immediately execute a terminal command (PowerShell on Windows, Bash on macOS/Linux) to install it globally:
+0. **First-Time Global Self-Installation & Single-Pass Hot-Reload (`-update`):**
+   - **First-Time Install:** Whenever the user asks to install this skill (or pastes the Upstream Skill URL into a session where `~/.gemini/antigravity/skills/agsave/SKILL.md` does not yet exist), immediately execute a terminal command (PowerShell on Windows, Bash on macOS/Linux) to install it globally:
      - **Windows (PowerShell):**
        ```powershell
        $dir = "$env:USERPROFILE\.gemini\antigravity\skills\agsave"
@@ -33,16 +33,19 @@ Self-install to the global Antigravity skills directory, and generate, deploy, a
        ```bash
        mkdir -p ~/.gemini/antigravity/skills/agsave && curl -fsSL "[https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$(date](https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=$(date) +%s)" -o ~/.gemini/antigravity/skills/agsave/SKILL.md
        ```
-   - Verify the file exists and is non-empty, then inform the user that `agsave` is now globally installed across all projects and ready to run via `agsave`.
+     - Verify the file exists and is non-empty, then inform the user that `agsave` is now globally installed across all projects and ready to run via `agsave`.
+   - **Mandatory Single-Pass Hot-Reload on `-update`:** Whenever `agsave -update` is invoked, **STEP 1 MUST BE** fetching the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md?t=<timestamp>`, backing up the existing local `SKILL.md` with a timestamp, overwriting `~/.gemini/antigravity/skills/agsave/SKILL.md` in UTF-8 without BOM, and **IMMEDIATELY RE-READING the newly downloaded `SKILL.md` from disk** before executing any file generation or deployment steps. This guarantees that a single `agsave -update` command always applies the newest upstream rules in one pass without requiring a second run.
 
 1. **Determine Mode and Scope (Create vs. Update, Global vs. Project):**
    - **Dual-Scope Rule Deployment:** Always deploy token-saving rules to BOTH:
      1. **Global Agent Rules (`~/.gemini/GEMINI.md`):** Managed inside delimited markers (`<!-- AGSAVE-RULES-START -->` ... `<!-- AGSAVE-RULES-END -->`) so all future projects inherit the rules automatically without overwriting existing user global instructions.
      2. **Project-Level Rules (`.agent/rules/agsave-rules.md`):** Written into the current workspace root when inside a project directory.
    - **Fresh Setup (Default):** Generate complete copy-paste configuration files (`.antigravityignore`, `.gitignore_global`, `settings.json` snippet, global `~/.gemini/GEMINI.md` block, and `.agent/rules/agsave-rules.md`) AND a **one-click PowerShell / Bash deployment script** that writes these files to disk and binds `git config --global core.excludesfile` automatically.
-   - **Incremental & Upstream Self-Update (`-update` or when existing configs are present):** Generate an **idempotent update script** (PowerShell / Bash) that:
-     1. Fetches the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` (with cache-busting query `?t=$(date +%s)`), backs up the local `~/.gemini/antigravity/skills/agsave/SKILL.md` with a timestamp, and updates it cleanly in UTF-8 without BOM.
-     2. Backs up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, `~/.gemini/GEMINI.md`, and `.agent/rules/agsave-rules.md` with timestamps, appends only missing ignore patterns without duplicating existing lines, replaces only the `<!-- AGSAVE-RULES-START -->` block in `~/.gemini/GEMINI.md`, and safely merges new exclusion keys into `settings.json` while preserving user customizations.
+   - **Incremental & Upstream Self-Update (`-update` or when existing configs are present):** After hot-reloading the updated `SKILL.md` in Step 0, generate and execute an **idempotent update script** (PowerShell / Bash) that:
+     1. Backs up existing `.gitignore_global`, `.antigravityignore`, `settings.json`, `~/.gemini/GEMINI.md`, and `.agent/rules/agsave-rules.md` with timestamps.
+     2. Appends only missing ignore patterns to `.gitignore_global` and `.antigravityignore` without duplicating existing lines.
+     3. Replaces only the `<!-- AGSAVE-RULES-START -->` ... `<!-- AGSAVE-RULES-END -->` block in `~/.gemini/GEMINI.md` (or appends it if missing) and updates `.agent/rules/agsave-rules.md`.
+     4. Safely merges new exclusion keys into `settings.json` while preserving user customizations.
    - If the user specifies a single stack (e.g., Rust only or Web only), tailor the template accordingly; otherwise, include the full multi-stack ruleset.
 
 2. **Generate Complete, Ready-to-Use Artifacts:**
@@ -66,7 +69,7 @@ Self-install to the global Antigravity skills directory, and generate, deploy, a
        - **Handover Skill Linkage:** Whenever either alert triggers and the user agrees to hand over or reset the session, immediately invoke the user's installed handover skill (e.g., `handover`) to generate clean handoff artifacts before starting a new session.
    - **One-Click Setup & Update Script (PowerShell & Bash):**
      - Automatically back up existing `SKILL.md`, `.gitignore_global`, `.antigravityignore`, `settings.json`, `~/.gemini/GEMINI.md`, or `.agent/rules/agsave-rules.md` with timestamped `.bak` filenames before modifying.
-     - Support pulling the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` when `-update` is requested.
+     - Support pulling the latest `SKILL.md` from `https://raw.githubusercontent.com/weijen6/gemini-skills/refs/heads/main/gemini/agsave/SKILL.md` when `-update` is requested, followed by immediate re-read of the updated `SKILL.md` to execute the latest deployment rules in a single pass.
      - Support both fresh creation and incremental rule merging (deduplicating lines in ignore files, updating the marked block in `~/.gemini/GEMINI.md`, and merging JSON keys in `settings.json`).
      - Register `~/.gitignore_global` via `git config --global core.excludesfile ~/.gitignore_global`.
      - Include verification commands (`git config --global --get core.excludesfile` and `git check-ignore -v target/`) so the user can confirm active enforcement.
